@@ -85,7 +85,7 @@ def test_antes_de_la_ultima_carrera_muestra_la_espera(temporada, monkeypatch):
     monkeypatch.setattr(final, "carreras_totales", lambda: 5)
     html = final.generar_panel_final(acumulado, rankings, dfs, {})
     assert 'data-terminada="0"' in html
-    assert "Faltan <b>2</b> carreras" in html
+    assert "Quedan 2 carreras" in html and 'class="fin-cuenta"' in html
     assert '<div class="fin-revelado" hidden>' in html
 
 
@@ -94,7 +94,7 @@ def test_con_la_ultima_carrera_se_revela_sola(temporada, monkeypatch):
     monkeypatch.setattr(final, "carreras_totales", lambda: 3)
     html = final.generar_panel_final(acumulado, rankings, dfs, {})
     assert 'data-terminada="1"' in html
-    assert "fin-espera" not in html
+    assert "fin-pelea" not in html
     assert '<div class="fin-revelado" >' in html
     assert html.count('class="fin-tarjeta"') == 3
 
@@ -149,3 +149,47 @@ def test_el_panel_trae_campeon_y_premios(temporada, monkeypatch):
     html = final.generar_panel_final(acumulado, rankings, dfs, {})
     assert 'class="fin-campeon"' in html and ">ana<" in html
     assert html.count('class="fin-premio"') >= 5
+
+
+def test_pelea_por_el_titulo(temporada, monkeypatch):
+    acumulado, rankings, _ = temporada               # ana 120, beto 90, caro 65
+    import f1.analisis as analisis
+    monkeypatch.setattr(final, "carreras_totales", lambda: 4)   # queda una: 120 en juego
+    monkeypatch.setattr(analisis, "carreras_totales", lambda: 4)
+    filas = {f["participante"]: f for f in final.pelea_por_el_titulo(acumulado, 3)}
+    assert filas["ana"]["necesita"] == "Es campeón si nadie le saca más de 30 puntos."
+    assert filas["beto"]["vivo"] and "sacarle 31 puntos" in filas["beto"]["necesita"]
+    assert filas["caro"]["vivo"]
+    monkeypatch.setattr(final, "carreras_totales", lambda: 3)   # no queda nada
+    monkeypatch.setattr(analisis, "carreras_totales", lambda: 3)
+    filas = {f["participante"]: f for f in final.pelea_por_el_titulo(acumulado, 3)}
+    assert filas["ana"]["necesita"].startswith("Ya es campeón")
+    assert not filas["beto"]["vivo"] and filas["beto"]["necesita"] == "Ya no puede alcanzar al líder."
+
+
+def test_historia(temporada):
+    acumulado, rankings, dfs = temporada
+    t = final.tu_temporada("caro", rankings, dfs, acumulado)
+    premios = final.premios_temporada(acumulado, rankings, dfs)
+    pasos = {p["clave"]: p for p in final.historia(t, final.cara_a_cara(rankings)["caro"], premios)}
+    assert list(pasos) == ["puesto", "mejor", "ganadas", "exactos", "fetiche", "rival", "nemesis", "peor", "premios"]
+    assert pasos["puesto"]["grande"] == "P3" and pasos["puesto"]["chico"] == "65 puntos en 3 fechas"
+    assert pasos["mejor"]["grande"] == "40" and pasos["mejor"]["chico"] == "en China"
+    assert pasos["ganadas"]["grande"] == "1"                    # empató arriba en China
+    assert pasos["rival"]["grande"] == "ana"                     # a ana le ganó 1 de 3
+    assert pasos["nemesis"]["grande"] == "beto"                  # los dos le ganaron 2 de 3; beto sin perder ninguna
+    assert pasos["premios"]["grande"] == "🏁"
+
+
+def test_las_historias_van_en_json_sin_romper_el_script(temporada, monkeypatch):
+    import json, re
+    acumulado, rankings, dfs = temporada
+    acumulado = acumulado.replace({"ana": "</script>ana"})
+    rankings = rankings.replace({"ana": "</script>ana"})
+    dfs = [d.replace({"ana": "</script>ana"}) for d in dfs]
+    monkeypatch.setattr(final, "carreras_totales", lambda: 3)
+    html = final.generar_panel_final(acumulado, rankings, dfs, {})
+    bloque = re.search(r'<script type="application/json" id="fin-historias">(.*?)</script>', html, re.S).group(1)
+    historias = json.loads(bloque)
+    assert [h["nombre"] for h in historias] == ["</script>ana", "beto", "caro"]
+    assert html.count('<li class="fin-fila') == 3

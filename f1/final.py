@@ -12,13 +12,14 @@ probarlos con datos chicos.
 """
 
 import html
+import json
 from collections import Counter
 from datetime import datetime
 from typing import Dict, List, Optional
 
 import pandas as pd
 
-from .analisis import cara_a_cara, carreras_totales, proyeccion_titulo
+from .analisis import MAXIMO_POR_CARRERA, cara_a_cara, carreras_totales, proyeccion_titulo
 from .calendario import carreras_en_orden
 from .config import CALENDARIO, COL_PUESTOS
 from .normalizacion import normalizar_piloto
@@ -223,15 +224,72 @@ def carreras_en_orden_de(serie: pd.Series) -> List[str]:
     return carreras_en_orden(list(dict.fromkeys(str(c) for c in serie)))
 
 
+def pelea_por_el_titulo(ranking_acumulado: pd.DataFrame, jugadas: int) -> List[Dict]:
+    """Quién puede salir campeón y, en palabras, qué necesita."""
+    filas = proyeccion_titulo(ranking_acumulado, jugadas)
+    if not filas:
+        return []
+    filas.sort(key=lambda f: -f["puntos"])
+    restan = max(0, carreras_totales() - jugadas)
+    en_juego = restan * MAXIMO_POR_CARRERA
+    lider = filas[0]["puntos"]
+    segundo = filas[1]["puntos"] if len(filas) > 1 else 0
+    for i, f in enumerate(filas):
+        f["posicion"] = 1 + sum(1 for o in filas if o["puntos"] > f["puntos"])
+        if i == 0:
+            f["necesita"] = ("Ya es campeón: nadie lo puede alcanzar." if lider - segundo > en_juego
+                             else f"Es campeón si nadie le saca más de {lider - segundo} puntos.")
+        elif not f["vivo"]:
+            f["necesita"] = "Ya no puede alcanzar al líder."
+        elif f["diferencia"] == 0:
+            f["necesita"] = "Empatado con el líder: gana el que sume más."
+        elif restan == 1:
+            f["necesita"] = (f"Tiene que sacarle {f['diferencia'] + 1} puntos al líder en la final "
+                             f"(empate con {f['diferencia']}).")
+        else:
+            f["necesita"] = f"Le faltan {f['diferencia']} puntos con {restan} carreras por correr."
+    return filas
+
+
+def historia(t: Dict, rivales: List[Dict], premios: List[Dict]) -> List[Dict]:
+    """"Tu temporada" en historias: una pantalla por dato, como en 2027.
+
+    `t` es lo que arma tu_temporada(); `rivales`, su cara a cara.
+    """
+    def paso(clave, titulo, grande, chico=""):
+        return {"clave": clave, "titulo": titulo, "grande": str(grande), "chico": chico}
+
+    s = lambda n: "" if n == 1 else "s"
+    jugadas = lambda r: r["gano"] + r["perdio"] + r["empato"]
+    victima = max(rivales, key=lambda r: (r["gano"] / jugadas(r), r["gano"] - r["perdio"]), default=None)
+    # Ante la misma proporción, la némesis es contra quien peor le fue (como en la tarjeta).
+    nemesis = max(rivales, key=lambda r: (r["perdio"] / jugadas(r), r["perdio"] - r["gano"]), default=None)
+    mios = [p for p in premios if t["participante"] in p["quienes"]]
+    return [
+        paso("puesto", "TERMINASTE", f"P{t['puesto']}" if t["puesto"] else "—",
+             f"{t['puntos']} puntos en {t['carreras']} fecha{s(t['carreras'])}"),
+        paso("mejor", "TU MEJOR FECHA", t["mejor"][1] if t["mejor"] else "—",
+             f"en {t['mejor'][0]}" if t["mejor"] else ""),
+        paso("ganadas", "FECHAS GANADAS", t["carreras_ganadas"],
+             "nadie sumó más que vos esas fechas" if t["carreras_ganadas"] else "el año que viene se viene"),
+        paso("exactos", "POSICIONES EXACTAS", t["exactos"], f"la familia promedió {t['exactos_promedio']}"),
+        paso("fetiche", "TU PILOTO FETICHE", t["fetiche"][0] if t["fetiche"] else "—",
+             f"lo pusiste primero {t['fetiche'][1]} veces" if t["fetiche"] else ""),
+        paso("rival", "TU VÍCTIMA FAVORITA", victima["rival"] if victima else "—",
+             f"le ganaste {victima['gano']} de {jugadas(victima)} fechas" if victima else ""),
+        paso("nemesis", "TU NÉMESIS", nemesis["rival"] if nemesis else "—",
+             f"te ganó {nemesis['perdio']} de {jugadas(nemesis)}" if nemesis else ""),
+        paso("peor", "LA QUE QUERÉS OLVIDAR", t["peor"][1] if t["peor"] else "—",
+             f"en {t['peor'][0]}" if t["peor"] else ""),
+        paso("premios", "TUS PREMIOS", " ".join(p["icono"] for p in mios) if mios else "🏁",
+             " · ".join(p["titulo"] for p in mios) if mios else "esta vez no, pero la temporada que viene…"),
+    ]
+
+
 # ---- HTML -------------------------------------------------------------------
 
 def _e(texto) -> str:
     return html.escape(str(texto))
-
-
-def _fecha_ultima_carrera() -> Optional[str]:
-    fechas = [e["FechaISO"] for e in CALENDARIO if e.get("FechaISO")]
-    return max(fechas, key=lambda f: datetime.fromisoformat(f)) if fechas else None
 
 
 def _podio_html(podio: List[Dict]) -> str:
@@ -321,6 +379,65 @@ def _tarjeta_html(t: Dict, indice: int) -> str:
     </article>"""
 
 
+def _tabla_final_html(ranking_acumulado: pd.DataFrame) -> str:
+    filas = "".join(
+        f'<li class="fin-fila{" fin-fila-lider" if i == 0 else ""}" style="--i:{i}">'
+        f'<span class="fin-fila-pos">{int(f.Posición)}</span>'
+        f'<span class="fin-fila-franja" style="background:{color_participante(str(f.Participante))}"></span>'
+        f'<span class="fin-fila-nombre">{_e(f.Participante)}</span>'
+        f'<span class="fin-fila-pts">{int(f.Puntos)}</span></li>'
+        for i, f in enumerate(ranking_acumulado.sort_values("Posición").itertuples(index=False)))
+    return f"""
+        <div class="divider"></div>
+        <h3 class="subsection-heading">Tabla final</h3>
+        <ol class="fin-tabla">{filas}</ol>"""
+
+
+def _pelea_html(ranking_acumulado: pd.DataFrame, jugadas: int) -> str:
+    filas = pelea_por_el_titulo(ranking_acumulado, jugadas)
+    vivos = [f for f in filas if f["vivo"]]
+    afuera = [f for f in filas if not f["vivo"]]
+    faltan = carreras_totales() - jugadas
+    ultima = max((e for e in CALENDARIO if e.get("FechaISO")),
+                 key=lambda e: datetime.fromisoformat(e["FechaISO"]), default=None)
+    lider = filas[0]["puntos"] or 1 if filas else 1
+    lista = "".join(f"""
+        <li class="{'fin-pelea-lider' if i == 0 else ''}" style="--i:{i}">
+            <div class="fin-pelea-fila">
+                <span class="fin-fila-pos">{f['posicion']}</span>
+                <span class="fin-fila-franja" style="background:{color_participante(f['participante'])}"></span>
+                <b>{_e(f['participante'])}</b>
+                <span class="fin-fila-pts">{f['puntos']}{f' <small>−{f["diferencia"]}</small>' if i else ''}</span>
+            </div>
+            <div class="fin-pelea-barra"><span style="width:{round(100 * f['puntos'] / lider)}%;background:{color_participante(f['participante'])}"></span></div>
+            <p>{_e(f['necesita'])}</p>
+        </li>""" for i, f in enumerate(vivos))
+    sin_chances = ""
+    if afuera:
+        sin_chances = f"""
+        <details class="fin-sin-chances"><summary>Ya sin chances ({len(afuera)})</summary>
+            <p>{' · '.join(f"{_e(f['participante'])} {f['puntos']}" for f in afuera)}</p></details>"""
+    titulo = "Ya hay campeón" if len(vivos) == 1 else f"{len(vivos)} pueden ser campeones"
+    arriba = "La gran final · 2026" if faltan == 1 else f"Quedan {faltan} carreras"
+    return f"""
+    <div class="fin-pelea">
+        <div class="fin-pelea-cab">
+            <small>{arriba}</small>
+            <h3>{_e(ultima['Carrera']) if ultima else ''}</h3>
+            <small>Larga el <span data-fecha="{ultima['FechaISO'] if ultima else ''}"></span></small>
+        </div>
+        <div class="fin-cuenta" role="timer" data-hasta="{ultima['FechaISO'] if ultima else ''}">
+            <span><b>--</b><small>Días</small></span><span><b>--</b><small>Hs</small></span>
+            <span><b>--</b><small>Min</small></span><span><b>--</b><small>Seg</small></span>
+        </div>
+        <h3 class="fin-pelea-tit">{titulo}</h3>
+        <ol class="fin-pelea-lista">{lista}</ol>
+        {sin_chances}
+        <div class="fin-cerrado"><b>🏆 Premios y tu temporada</b>
+            <p>Se destapan solos cuando termine la final.</p></div>
+    </div>"""
+
+
 def _premios_html(premios: List[Dict]) -> str:
     if not premios:
         return ""
@@ -357,42 +474,36 @@ def generar_panel_final(ranking_acumulado: pd.DataFrame, all_rankings: pd.DataFr
     podio = resumen_podio(ranking_acumulado, all_rankings, badges)
     participantes = list(ranking_acumulado.sort_values("Posición")["Participante"])
     tarjetas = [tu_temporada(p, all_rankings, all_dfs, ranking_acumulado) for p in participantes]
+    premios = premios_temporada(ranking_acumulado, all_rankings, all_dfs)
+    rivales = cara_a_cara(all_rankings)
+    historias = [{"nombre": t["participante"], "color": color_participante(t["participante"]),
+                  "pasos": historia(t, rivales.get(t["participante"], []), premios)} for t in tarjetas]
+    # Va como JSON adentro del HTML: "</" se escapa para que no cierre el <script>.
+    historias_json = json.dumps(historias, ensure_ascii=False).replace("</", "<\\/")
 
     selector = "".join(
-        f'<button class="fin-chip" type="button" onclick="finMostrar({i})" '
+        f'<button class="fin-chip" type="button" onclick="finHistoria({i})" '
         f'style="--c:{color_participante(t["participante"])}">{_e(t["participante"])}</button>'
         for i, t in enumerate(tarjetas))
 
     contenido = f"""
     <div class="fin-contenido">
-        <h3 class="subsection-heading">El podio</h3>
         {_podio_html(podio)}
-        {_premios_html(premios_temporada(ranking_acumulado, all_rankings, all_dfs))}
+        {_tabla_final_html(ranking_acumulado)}
+        {_premios_html(premios)}
         <div class="divider"></div>
         <h3 class="subsection-heading">Tu temporada</h3>
-        <p class="section-label" style="margin-bottom:12px;">Elegí tu nombre · después la podés bajar como imagen y mandarla al grupo</p>
+        <p class="section-label" style="margin-bottom:12px;">Tocá tu nombre: tu año en historias, y al final la imagen para mandar al grupo</p>
         <div class="fin-chips">{selector}</div>
         <div class="fin-tarjetas">{''.join(_tarjeta_html(t, i) for i, t in enumerate(tarjetas))}</div>
         <div class="export-bar" style="margin-top:12px;">
             <button class="export-btn primary" id="fin-bajar" type="button" onclick="finBajar()" hidden>⬇ Bajar mi tarjeta</button>
         </div>
+        <button class="fin-repetir" type="button" onclick="finRepetir()">↺ Ver la coronación de nuevo</button>
+        <script type="application/json" id="fin-historias">{historias_json}</script>
     </div>"""
 
-    if terminada:
-        espera = ""
-    else:
-        faltan = carreras_totales() - jugadas
-        vivos = [p for p in proyeccion_titulo(ranking_acumulado, jugadas) if p["vivo"]]
-        nombres = ", ".join(_e(p["participante"]) for p in vivos)
-        espera = f"""
-    <div class="fin-espera">
-        <div class="fin-espera-ico">🏁</div>
-        <p class="fin-espera-tit">La Final se abre sola cuando termine la última carrera</p>
-        <p class="fin-espera-sub">Faltan <b>{faltan}</b> carrera{'s' if faltan != 1 else ''}
-           · se corre el <span data-fecha="{_fecha_ultima_carrera() or ''}"></span></p>
-        <p class="fin-espera-sub">Con chances matemáticas de salir campeón:
-           <b>{len(vivos)}</b> · {nombres}</p>
-    </div>"""
+    espera = "" if terminada else _pelea_html(ranking_acumulado, jugadas)
 
     return f"""
 <div id="panel-final" class="tab-panel" data-terminada="{'1' if terminada else '0'}">

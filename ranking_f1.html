@@ -1183,13 +1183,6 @@ body { animation: pageIn 0.4s ease; }
 
 /* ═══ PESTAÑA FINAL ═══ */
 .tab-btn-final { color: var(--gold); }
-.fin-espera { text-align: center; padding: var(--e-6) var(--e-4); border: 1px dashed var(--border-bright);
-    border-radius: 14px; background: var(--bg-2); margin-bottom: var(--e-5); }
-.fin-espera-ico { font-size: var(--t-6xl); line-height: 1; margin-bottom: var(--e-3); }
-.fin-espera-tit { font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 700;
-    text-transform: uppercase; letter-spacing: 1px; margin-bottom: var(--e-2); }
-.fin-espera-sub { color: var(--muted); font-size: var(--t-sm); margin-top: var(--e-1); }
-.fin-espera-sub b { color: var(--text); }
 .fin-vista-previa { background: var(--gold); color: #111; border-radius: 10px; padding: var(--e-2) var(--e-3);
     font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase;
     letter-spacing: 1px; text-align: center; font-size: var(--t-sm); margin-bottom: var(--e-4); }
@@ -1311,6 +1304,82 @@ body { animation: pageIn 0.4s ease; }
 .fin-premio-quien { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); color: var(--gold); word-break: break-word; }
 .fin-premio-det { font-size: var(--t-2xs); color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .fin-premio-cara { transition: none; } }
+
+/* Pelea por el título: antes de la última carrera. */
+.fin-pelea-cab { text-align: center; margin-bottom: var(--e-3); }
+.fin-pelea-cab small { display: block; font-size: var(--t-xs); letter-spacing: 3px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.fin-pelea-cab h3 { font-family: var(--font-display); font-weight: 900; font-style: italic; font-size: clamp(2.2rem, 10vw, 3.4rem);
+    line-height: 1; margin: 4px 0; text-transform: uppercase; }
+.fin-cuenta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: var(--e-5); }
+.fin-cuenta span { background: var(--red); transform: skewX(-10deg); text-align: center; padding: 8px 0; }
+.fin-cuenta b { display: block; font-family: var(--font-display); font-size: 2.4rem; font-weight: 900; font-style: italic;
+    font-variant-numeric: tabular-nums; line-height: 1; }
+.fin-cuenta small { font-size: var(--t-2xs); letter-spacing: 2px; font-weight: 700; text-transform: uppercase; }
+.fin-pelea-tit { font-family: var(--font-display); font-weight: 800; font-size: var(--t-2xl); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: var(--e-3); }
+.fin-pelea-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fin-pelea-lista li { background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    animation: finEntra .5s ease-out both; animation-delay: calc(var(--i) * 120ms); }
+.fin-pelea-lider { border-color: var(--gold) !important; }
+.fin-pelea-fila { display: grid; grid-template-columns: 28px 6px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.fin-pelea-fila b { font-family: var(--font-display); font-size: var(--t-xl); word-break: break-word; }
+.fin-pelea-barra { height: 6px; background: var(--bg-4); margin: 8px 0 6px; border-radius: 3px; overflow: hidden; }
+.fin-pelea-barra span { display: block; height: 100%; transform-origin: left; animation: finCrece 1s ease-out both; }
+.fin-pelea-lista p { margin: 0; font-size: var(--t-sm); color: var(--muted); }
+.fin-sin-chances { margin-top: var(--e-3); color: var(--muted); font-size: var(--t-sm); }
+.fin-sin-chances summary { cursor: pointer; }
+.fin-cerrado { margin-top: var(--e-4); text-align: center; padding: var(--e-4); border: 1px dashed var(--border-bright);
+    border-radius: 14px; background: var(--bg-2); }
+.fin-cerrado p { color: var(--muted); font-size: var(--t-sm); margin-top: 4px; }
+@keyframes finEntra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes finCrece { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Tabla final: entra fila por fila después del podio. */
+.fin-tabla { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fin-fila { display: grid; grid-template-columns: 28px 6px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    background: var(--bg-2); padding: 8px 12px; border-radius: 8px; }
+.fin-fila-lider { border: 1px solid var(--gold); }
+.fin-fila-pos { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); text-align: center; }
+.fin-fila-franja { height: 22px; border-radius: 2px; }
+.fin-fila-nombre { font-weight: 600; word-break: break-word; }
+.fin-fila-pts { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); }
+.fin-fila-pts small { font-size: var(--t-2xs); color: var(--muted); }
+.fin-tabla.fin-oculto .fin-fila { opacity: 0; }
+.fin-tabla.fin-animar .fin-fila { animation: finEntra .45s ease-out both; animation-delay: calc(2.4s + var(--i) * 90ms); }
+@media (prefers-reduced-motion: reduce) { .fin-tabla.fin-animar .fin-fila, .fin-pelea-lista li, .fin-pelea-barra span { animation: none; } }
+
+.fin-repetir { all: unset; cursor: pointer; display: block; margin: var(--e-5) auto 0; color: var(--muted);
+    font-size: var(--t-sm); text-decoration: underline; }
+.fin-repetir:hover { color: var(--text); }
+
+/* Tu temporada en historias: pantalla completa, avanza sola. */
+.fin-historia { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center;
+    padding: 24px; color: #FFF; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 55%, #000), #050507 75%); }
+.fin-historia-barras { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; }
+.fin-historia-barras span { flex: 1; height: 3px; background: rgba(255,255,255,.3); overflow: hidden; }
+.fin-historia-barras span i { display: block; height: 100%; width: 0; background: #FFF; }
+.fin-historia-barras .vista i { width: 100%; }
+.fin-historia-barras .actual i { animation: finBarra 4.5s linear forwards; }
+@keyframes finBarra { to { width: 100%; } }
+.fin-historia-cerrar { position: absolute; top: 24px; right: 14px; z-index: 2; background: none; border: none;
+    color: #FFF; font-size: 26px; cursor: pointer; }
+.fin-historia-nombre { position: absolute; top: 28px; left: 16px; font-family: var(--font-display); font-weight: 800;
+    font-size: var(--t-lg); text-transform: uppercase; letter-spacing: 1px; }
+.fin-historia-contenido { text-align: center; max-width: 420px; display: flex; flex-direction: column; align-items: center;
+    gap: 12px; z-index: 2; pointer-events: none; }
+.fin-historia-contenido button { pointer-events: auto; }
+.fin-historia-contenido.entra { animation: finZoom .5s ease-out both; }
+@keyframes finZoom { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.fin-historia-titulo { font-size: var(--t-sm); letter-spacing: 4px; font-weight: 700; }
+.fin-historia-grande { font-family: var(--font-display); font-size: 4.6rem; font-weight: 900; font-style: italic;
+    line-height: 1; overflow-wrap: anywhere; }
+.fin-historia-chico { margin: 0; font-size: var(--t-lg); color: rgba(255,255,255,.8); }
+.fin-historia-bajar { margin-top: 10px; background: #FFF; color: #111; border: none; border-radius: 999px; padding: 12px 22px;
+    font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); text-transform: uppercase; cursor: pointer; }
+.fin-historia-zona { position: absolute; top: 60px; bottom: 0; width: 35%; background: none; border: none; z-index: 1; cursor: pointer; }
+.fin-historia-zona.izq { left: 0; }
+.fin-historia-zona.der { right: 0; }
+@media (prefers-reduced-motion: reduce) { .fin-historia-contenido.entra, .fin-historia-barras .actual i { animation: none; } }
 
 </style>
 </head>
@@ -4667,17 +4736,56 @@ body { animation: pageIn 0.4s ease; }
     <h2 class="section-heading">La <span>Final</span></h2>
     <p class="section-label" style="margin-bottom:18px;">Temporada 2026 · 22 de 23 carreras</p>
     
-    <div class="fin-espera">
-        <div class="fin-espera-ico">🏁</div>
-        <p class="fin-espera-tit">La Final se abre sola cuando termine la última carrera</p>
-        <p class="fin-espera-sub">Faltan <b>1</b> carrera
-           · se corre el <span data-fecha="2026-12-06T10:00:00-03:00"></span></p>
-        <p class="fin-espera-sub">Con chances matemáticas de salir campeón:
-           <b>3</b> · miriquero, riquerorori1993, riqueropetiniha</p>
+    <div class="fin-pelea">
+        <div class="fin-pelea-cab">
+            <small>La gran final · 2026</small>
+            <h3>ABU DHABI</h3>
+            <small>Larga el <span data-fecha="2026-12-06T10:00:00-03:00"></span></small>
+        </div>
+        <div class="fin-cuenta" role="timer" data-hasta="2026-12-06T10:00:00-03:00">
+            <span><b>--</b><small>Días</small></span><span><b>--</b><small>Hs</small></span>
+            <span><b>--</b><small>Min</small></span><span><b>--</b><small>Seg</small></span>
+        </div>
+        <h3 class="fin-pelea-tit">3 pueden ser campeones</h3>
+        <ol class="fin-pelea-lista">
+        <li class="fin-pelea-lider" style="--i:0">
+            <div class="fin-pelea-fila">
+                <span class="fin-fila-pos">1</span>
+                <span class="fin-fila-franja" style="background:#008300"></span>
+                <b>miriquero</b>
+                <span class="fin-fila-pts">924</span>
+            </div>
+            <div class="fin-pelea-barra"><span style="width:100%;background:#008300"></span></div>
+            <p>Es campeón si nadie le saca más de 61 puntos.</p>
+        </li>
+        <li class="" style="--i:1">
+            <div class="fin-pelea-fila">
+                <span class="fin-fila-pos">2</span>
+                <span class="fin-fila-franja" style="background:#d95926"></span>
+                <b>riquerorori1993</b>
+                <span class="fin-fila-pts">863 <small>−61</small></span>
+            </div>
+            <div class="fin-pelea-barra"><span style="width:93%;background:#d95926"></span></div>
+            <p>Tiene que sacarle 62 puntos al líder en la final (empate con 61).</p>
+        </li>
+        <li class="" style="--i:2">
+            <div class="fin-pelea-fila">
+                <span class="fin-fila-pos">3</span>
+                <span class="fin-fila-franja" style="background:#d95926"></span>
+                <b>riqueropetiniha</b>
+                <span class="fin-fila-pts">838 <small>−86</small></span>
+            </div>
+            <div class="fin-pelea-barra"><span style="width:91%;background:#d95926"></span></div>
+            <p>Tiene que sacarle 87 puntos al líder en la final (empate con 86).</p>
+        </li></ol>
+        
+        <details class="fin-sin-chances"><summary>Ya sin chances (7)</summary>
+            <p>alinaiaraceleste 781 · eugeniabanini 777 · riquerole 758 · friquero 716 · damiantourres 643 · lautarotourres 525 · sergiopede92 182</p></details>
+        <div class="fin-cerrado"><b>🏆 Premios y tu temporada</b>
+            <p>Se destapan solos cuando termine la final.</p></div>
     </div>
     <div class="fin-revelado" hidden>
     <div class="fin-contenido">
-        <h3 class="subsection-heading">El podio</h3>
         
     <div class="fin-campeon" style="--c:#008300">
         <span class="fin-campeon-sub">Campeón 2026</span>
@@ -4727,6 +4835,10 @@ body { animation: pageIn 0.4s ease; }
         </button>
     </div>
     <p class="fin-ayuda">Tocá cada escalón para ver su temporada</p>
+        
+        <div class="divider"></div>
+        <h3 class="subsection-heading">Tabla final</h3>
+        <ol class="fin-tabla"><li class="fin-fila fin-fila-lider" style="--i:0"><span class="fin-fila-pos">1</span><span class="fin-fila-franja" style="background:#008300"></span><span class="fin-fila-nombre">miriquero</span><span class="fin-fila-pts">924</span></li><li class="fin-fila" style="--i:1"><span class="fin-fila-pos">2</span><span class="fin-fila-franja" style="background:#d95926"></span><span class="fin-fila-nombre">riquerorori1993</span><span class="fin-fila-pts">863</span></li><li class="fin-fila" style="--i:2"><span class="fin-fila-pos">3</span><span class="fin-fila-franja" style="background:#d95926"></span><span class="fin-fila-nombre">riqueropetiniha</span><span class="fin-fila-pts">838</span></li><li class="fin-fila" style="--i:3"><span class="fin-fila-pos">4</span><span class="fin-fila-franja" style="background:#e66767"></span><span class="fin-fila-nombre">alinaiaraceleste</span><span class="fin-fila-pts">781</span></li><li class="fin-fila" style="--i:4"><span class="fin-fila-pos">5</span><span class="fin-fila-franja" style="background:#e66767"></span><span class="fin-fila-nombre">eugeniabanini</span><span class="fin-fila-pts">777</span></li><li class="fin-fila" style="--i:5"><span class="fin-fila-pos">6</span><span class="fin-fila-franja" style="background:#3987e5"></span><span class="fin-fila-nombre">riquerole</span><span class="fin-fila-pts">758</span></li><li class="fin-fila" style="--i:6"><span class="fin-fila-pos">7</span><span class="fin-fila-franja" style="background:#008300"></span><span class="fin-fila-nombre">friquero</span><span class="fin-fila-pts">716</span></li><li class="fin-fila" style="--i:7"><span class="fin-fila-pos">8</span><span class="fin-fila-franja" style="background:#9085e9"></span><span class="fin-fila-nombre">damiantourres</span><span class="fin-fila-pts">643</span></li><li class="fin-fila" style="--i:8"><span class="fin-fila-pos">9</span><span class="fin-fila-franja" style="background:#d55181"></span><span class="fin-fila-nombre">lautarotourres</span><span class="fin-fila-pts">525</span></li><li class="fin-fila" style="--i:9"><span class="fin-fila-pos">10</span><span class="fin-fila-franja" style="background:#199e70"></span><span class="fin-fila-nombre">sergiopede92</span><span class="fin-fila-pts">182</span></li></ol>
         
         <div class="divider"></div>
         <h3 class="subsection-heading">Premios de la temporada</h3>
@@ -4864,8 +4976,8 @@ body { animation: pageIn 0.4s ease; }
         </button></div>
         <div class="divider"></div>
         <h3 class="subsection-heading">Tu temporada</h3>
-        <p class="section-label" style="margin-bottom:12px;">Elegí tu nombre · después la podés bajar como imagen y mandarla al grupo</p>
-        <div class="fin-chips"><button class="fin-chip" type="button" onclick="finMostrar(0)" style="--c:#008300">miriquero</button><button class="fin-chip" type="button" onclick="finMostrar(1)" style="--c:#d95926">riquerorori1993</button><button class="fin-chip" type="button" onclick="finMostrar(2)" style="--c:#d95926">riqueropetiniha</button><button class="fin-chip" type="button" onclick="finMostrar(3)" style="--c:#e66767">alinaiaraceleste</button><button class="fin-chip" type="button" onclick="finMostrar(4)" style="--c:#e66767">eugeniabanini</button><button class="fin-chip" type="button" onclick="finMostrar(5)" style="--c:#3987e5">riquerole</button><button class="fin-chip" type="button" onclick="finMostrar(6)" style="--c:#008300">friquero</button><button class="fin-chip" type="button" onclick="finMostrar(7)" style="--c:#9085e9">damiantourres</button><button class="fin-chip" type="button" onclick="finMostrar(8)" style="--c:#d55181">lautarotourres</button><button class="fin-chip" type="button" onclick="finMostrar(9)" style="--c:#199e70">sergiopede92</button></div>
+        <p class="section-label" style="margin-bottom:12px;">Tocá tu nombre: tu año en historias, y al final la imagen para mandar al grupo</p>
+        <div class="fin-chips"><button class="fin-chip" type="button" onclick="finHistoria(0)" style="--c:#008300">miriquero</button><button class="fin-chip" type="button" onclick="finHistoria(1)" style="--c:#d95926">riquerorori1993</button><button class="fin-chip" type="button" onclick="finHistoria(2)" style="--c:#d95926">riqueropetiniha</button><button class="fin-chip" type="button" onclick="finHistoria(3)" style="--c:#e66767">alinaiaraceleste</button><button class="fin-chip" type="button" onclick="finHistoria(4)" style="--c:#e66767">eugeniabanini</button><button class="fin-chip" type="button" onclick="finHistoria(5)" style="--c:#3987e5">riquerole</button><button class="fin-chip" type="button" onclick="finHistoria(6)" style="--c:#008300">friquero</button><button class="fin-chip" type="button" onclick="finHistoria(7)" style="--c:#9085e9">damiantourres</button><button class="fin-chip" type="button" onclick="finHistoria(8)" style="--c:#d55181">lautarotourres</button><button class="fin-chip" type="button" onclick="finHistoria(9)" style="--c:#199e70">sergiopede92</button></div>
         <div class="fin-tarjetas">
     <article class="fin-tarjeta" id="fin-tarjeta-0" data-i="0"
              style="--c:#008300;--c-suave:rgba(0,131,0,0.16)" hidden>
@@ -5000,6 +5112,8 @@ body { animation: pageIn 0.4s ease; }
         <div class="export-bar" style="margin-top:12px;">
             <button class="export-btn primary" id="fin-bajar" type="button" onclick="finBajar()" hidden>⬇ Bajar mi tarjeta</button>
         </div>
+        <button class="fin-repetir" type="button" onclick="finRepetir()">↺ Ver la coronación de nuevo</button>
+        <script type="application/json" id="fin-historias">[{"nombre": "miriquero", "color": "#008300", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P1", "chico": "924 puntos en 22 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "72", "chico": "en Australia"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "5", "chico": "nadie sumó más que vos esas fechas"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "51", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "George Russell", "chico": "lo pusiste primero 7 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "alinaiaraceleste", "chico": "le ganaste 17 de 22 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "lautarotourres", "chico": "te ganó 7 de 13"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "11", "chico": "en Canada"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "🏆 🎯 🥇 🔮", "chico": "Campeón · Francotirador · Rey de las fechas · El oráculo"}]}, {"nombre": "riquerorori1993", "color": "#d95926", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P2", "chico": "863 puntos en 21 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "67", "chico": "en Bahrein"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "4", "chico": "nadie sumó más que vos esas fechas"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "43", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "George Russell", "chico": "lo pusiste primero 7 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "sergiopede92", "chico": "le ganaste 4 de 6 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "lautarotourres", "chico": "te ganó 7 de 12"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "15", "chico": "en Canada"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "📈 🇦🇷", "chico": "La gran remontada · Hincha de Franco"}]}, {"nombre": "riqueropetiniha", "color": "#d95926", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P3", "chico": "838 puntos en 22 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "61", "chico": "en Madrid"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "3", "chico": "nadie sumó más que vos esas fechas"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "36", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "Kimi Antonelli", "chico": "lo pusiste primero 7 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "sergiopede92", "chico": "le ganaste 5 de 6 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "miriquero", "chico": "te ganó 14 de 22"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "15", "chico": "en Italia"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "🏁", "chico": "esta vez no, pero la temporada que viene…"}]}, {"nombre": "alinaiaraceleste", "color": "#e66767", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P4", "chico": "781 puntos en 22 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "54", "chico": "en Qatar"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "0", "chico": "el año que viene se viene"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "29", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "Kimi Antonelli", "chico": "lo pusiste primero 13 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "sergiopede92", "chico": "le ganaste 5 de 6 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "miriquero", "chico": "te ganó 17 de 22"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "16", "chico": "en Las Vegas"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "⏱️", "chico": "Cronómetro en la mano"}]}, {"nombre": "eugeniabanini", "color": "#e66767", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P5", "chico": "777 puntos en 22 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "53", "chico": "en China"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "0", "chico": "el año que viene se viene"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "31", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "Kimi Antonelli", "chico": "lo pusiste primero 8 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "sergiopede92", "chico": "le ganaste 3 de 6 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "lautarotourres", "chico": "te ganó 10 de 13"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "18", "chico": "en Monaco"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "🏁", "chico": "esta vez no, pero la temporada que viene…"}]}, {"nombre": "riquerole", "color": "#3987e5", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P6", "chico": "758 puntos en 20 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "67", "chico": "en Austin"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "2", "chico": "nadie sumó más que vos esas fechas"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "34", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "Kimi Antonelli", "chico": "lo pusiste primero 9 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "sergiopede92", "chico": "le ganaste 4 de 6 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "miriquero", "chico": "te ganó 13 de 20"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "10", "chico": "en Monaco"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "🏁", "chico": "esta vez no, pero la temporada que viene…"}]}, {"nombre": "friquero", "color": "#008300", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P7", "chico": "716 puntos en 19 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "66", "chico": "en Miami"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "2", "chico": "nadie sumó más que vos esas fechas"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "31", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "Max Verstappen", "chico": "lo pusiste primero 6 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "sergiopede92", "chico": "le ganaste 3 de 4 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "miriquero", "chico": "te ganó 13 de 19"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "15", "chico": "en Mexico"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "⏱️", "chico": "Cronómetro en la mano"}]}, {"nombre": "damiantourres", "color": "#9085e9", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P8", "chico": "643 puntos en 18 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "58", "chico": "en Países Bajos"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "3", "chico": "nadie sumó más que vos esas fechas"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "29", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "Kimi Antonelli", "chico": "lo pusiste primero 7 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "sergiopede92", "chico": "le ganaste 2 de 3 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "riquerorori1993", "chico": "te ganó 11 de 17"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "14", "chico": "en Mexico"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "🏁", "chico": "esta vez no, pero la temporada que viene…"}]}, {"nombre": "lautarotourres", "color": "#d55181", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P9", "chico": "525 puntos en 13 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "77", "chico": "en Qatar"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "3", "chico": "nadie sumó más que vos esas fechas"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "23", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "Kimi Antonelli", "chico": "lo pusiste primero 6 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "eugeniabanini", "chico": "le ganaste 10 de 13 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "friquero", "chico": "te ganó 6 de 13"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "20", "chico": "en Las Vegas"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "🔥", "chico": "La fecha del año"}]}, {"nombre": "sergiopede92", "color": "#199e70", "pasos": [{"clave": "puesto", "titulo": "TERMINASTE", "grande": "P10", "chico": "182 puntos en 6 fechas"}, {"clave": "mejor", "titulo": "TU MEJOR FECHA", "grande": "53", "chico": "en Japon"}, {"clave": "ganadas", "titulo": "FECHAS GANADAS", "grande": "0", "chico": "el año que viene se viene"}, {"clave": "exactos", "titulo": "POSICIONES EXACTAS", "grande": "8", "chico": "la familia promedió 31.5"}, {"clave": "fetiche", "titulo": "TU PILOTO FETICHE", "grande": "George Russell", "chico": "lo pusiste primero 2 veces"}, {"clave": "rival", "titulo": "TU VÍCTIMA FAVORITA", "grande": "eugeniabanini", "chico": "le ganaste 3 de 6 fechas"}, {"clave": "nemesis", "titulo": "TU NÉMESIS", "grande": "alinaiaraceleste", "chico": "te ganó 5 de 6"}, {"clave": "peor", "titulo": "LA QUE QUERÉS OLVIDAR", "grande": "14", "chico": "en Canada"}, {"clave": "premios", "titulo": "TUS PREMIOS", "grande": "🏁", "chico": "esta vez no, pero la temporada que viene…"}]}]</script>
     </div></div>
 </div>
 
@@ -5007,7 +5121,7 @@ body { animation: pageIn 0.4s ease; }
 
 <footer class="site-footer">
     <div class="footer-stripe"></div>
-    29/11/2026 · 23:09
+    29/11/2026 · 23:19
 </footer>
 
 <!-- Overlay para cerrar tooltip de badge al tocar fuera -->
@@ -5398,16 +5512,21 @@ function exportarCSV() {
 })();
 
 // ===== PESTAÑA FINAL =====
+// Lo mismo que la página de 2027, en cuatro partes:
+//  - antes de la última carrera: la pelea por el título con cuenta regresiva;
+//  - al terminar: la coronación (semáforo, campeón, podio, papel picado y
+//    tabla final), los premios en cartas y "tu temporada" en historias.
 // Se revela sola cuando termina la temporada (data-terminada="1"). Antes,
-// con ?final=1 en la dirección se ve una vista previa con los datos de hoy.
+// con ?final=1 en la dirección se ve como demo con los puntos de hoy.
 (function () {
     var panel = document.getElementById('panel-final');
     if (!panel) return;
     var terminada = panel.getAttribute('data-terminada') === '1';
     var previa = /[?&]final=1\b/.test(location.search);
     var revelado = panel.querySelector('.fin-revelado');
+    var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Fecha de la última carrera en el horario del que mira.
+    // Fechas en el horario del que mira.
     panel.querySelectorAll('[data-fecha]').forEach(function (el) {
         var iso = el.getAttribute('data-fecha');
         if (!iso) return;
@@ -5416,11 +5535,25 @@ function exportarCSV() {
             + ', ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     });
 
+    // Cuenta regresiva a la última carrera.
+    var cuenta = panel.querySelector('.fin-cuenta');
+    if (cuenta && cuenta.getAttribute('data-hasta')) {
+        var hasta = new Date(cuenta.getAttribute('data-hasta')).getTime();
+        var numeros = cuenta.querySelectorAll('b');
+        var pintar = function () {
+            var ms = Math.max(0, hasta - Date.now());
+            var partes = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
+            partes.forEach(function (n, i) { numeros[i].textContent = String(n).padStart(2, '0'); });
+        };
+        pintar();
+        setInterval(pintar, 1000);
+    }
+
     if (!terminada && previa && revelado) {
         revelado.hidden = false;
-        // En la vista previa se ve como el día de la final: sin el cartel de espera.
-        var espera = panel.querySelector('.fin-espera');
-        if (espera) espera.hidden = true;
+        // En la demo se ve como el día de la final: sin la pelea.
+        var pelea = panel.querySelector('.fin-pelea');
+        if (pelea) pelea.hidden = true;
         var aviso = document.createElement('p');
         aviso.className = 'fin-vista-previa';
         aviso.textContent = 'DEMO · así se va a ver cuando termine la última carrera, con los puntos de hoy.';
@@ -5428,7 +5561,7 @@ function exportarCSV() {
     }
     var visible = revelado && !revelado.hidden;
 
-    // Con la temporada terminada (o en vista previa), la página abre en la Final.
+    // Con la temporada terminada (o en la demo), la página abre en la Final.
     var boton = document.querySelector('.tab-btn[onclick*="panel-final"]');
     if (boton && (terminada || previa)) {
         setTimeout(function () {
@@ -5439,36 +5572,54 @@ function exportarCSV() {
         }, 0);
     }
 
-    // El podio sube (y cae el confeti) recién cuando se lo ve en pantalla.
-    // Antes, el semáforo: cinco luces rojas y se apagan, como en la largada.
+    // La coronación arranca recién cuando el podio se ve en pantalla. El
+    // semáforo, una vez por visita; "Ver de nuevo" lo repite.
     var podio = panel.querySelector('.fin-podio');
     var campeon = panel.querySelector('.fin-campeon');
-    var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var tabla = panel.querySelector('.fin-tabla');
+    var clave = 'final-2026' + (terminada ? '' : '-demo');
+    var animables = [campeon, podio, tabla].filter(Boolean);
+
+    function revelar() {
+        animables.forEach(function (n) {
+            n.classList.remove('fin-oculto', 'fin-animar');
+            void n.offsetWidth;
+            n.classList.add('fin-animar');
+        });
+        if (!quieto) setTimeout(function () { confeti(podio.getAttribute('data-confeti')); }, 1800);
+    }
+
+    function coronar(conSemaforo) {
+        if (quieto) { revelar(); return; }
+        animables.forEach(function (n) { n.classList.remove('fin-animar'); n.classList.add('fin-oculto'); });
+        if (conSemaforo) semaforo(revelar); else revelar();
+    }
+
+    window.finRepetir = function () {
+        window.scrollTo({ top: panel.offsetTop - 80, behavior: quieto ? 'auto' : 'smooth' });
+        coronar(true);
+    };
+
     if (podio && visible) {
-        podio.classList.add('fin-oculto');
-        if (campeon) campeon.classList.add('fin-oculto');
+        animables.forEach(function (n) { n.classList.add('fin-oculto'); });
         var animado = false;
-        var revelar = function () {
-            if (campeon) { campeon.classList.remove('fin-oculto'); campeon.classList.add('fin-animar'); }
-            podio.classList.remove('fin-oculto');
-            podio.classList.add('fin-animar');
-            setTimeout(function () { confeti(podio.getAttribute('data-confeti')); }, 2200);
-        };
         var arrancar = function () {
             if (animado) return;
             animado = true;
-            if (quieto) { revelar(); return; }
-            semaforo(revelar);
+            var vista = false;
+            try { vista = !!sessionStorage.getItem(clave); sessionStorage.setItem(clave, '1'); } catch (e) { /* sin storage: semáforo siempre */ }
+            coronar(!vista);
         };
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(function (entradas, obs) {
                 if (entradas.some(function (e) { return e.isIntersecting; })) { obs.disconnect(); arrancar(); }
-            }, { threshold: 0.4 }).observe(podio);
+            }, { threshold: 0.3 }).observe(podio);
         } else {
             arrancar();
         }
     }
 
+    // Cinco luces rojas que se prenden de a una y se apagan, como en la largada.
     function semaforo(despues) {
         var capa = document.createElement('div');
         capa.className = 'fin-semaforo';
@@ -5483,15 +5634,16 @@ function exportarCSV() {
         capa.addEventListener('click', terminar);   // tocar la saltea
         document.body.appendChild(capa);
         var focos = luces.querySelectorAll('span');
+        var paso = 600;
         var reloj = [];
         for (var j = 0; j < 5; j++) {
-            (function (k) { reloj.push(setTimeout(function () { focos[k].classList.add('prendida'); }, 500 + k * 700)); })(j);
+            (function (k) { reloj.push(setTimeout(function () { focos[k].classList.add('prendida'); }, paso * (k + 1))); })(j);
         }
         reloj.push(setTimeout(function () {
             focos.forEach(function (f) { f.classList.remove('prendida'); });
             texto.textContent = '¡Y el campeón es…!';
-        }, 500 + 5 * 700 + 600));
-        reloj.push(setTimeout(terminar, 500 + 5 * 700 + 1700));
+        }, paso * 6 + 400));
+        reloj.push(setTimeout(terminar, paso * 6 + 1500));
         var listo = false;
         function terminar() {
             if (listo) return;
@@ -5504,30 +5656,34 @@ function exportarCSV() {
     }
 
     function confeti(color) {
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var lienzo = document.createElement('canvas');
         lienzo.className = 'fin-confeti';
+        lienzo.setAttribute('aria-hidden', 'true');
         document.body.appendChild(lienzo);
         var ctx = lienzo.getContext('2d');
-        var W = lienzo.width = window.innerWidth, H = lienzo.height = window.innerHeight;
-        var colores = [color || '#FFD700', '#FFD700', '#FFFFFF', color || '#E10600'];
+        var dpr = window.devicePixelRatio || 1;
+        var W = window.innerWidth, H = window.innerHeight;
+        lienzo.width = W * dpr; lienzo.height = H * dpr;
+        ctx.scale(dpr, dpr);
+        var colores = [color || '#FFD700', '#FFD700', '#FFFFFF', '#E10600', color || '#FFD700'];
         var piezas = [];
         for (var i = 0; i < 160; i++) {
-            piezas.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.5,
-                          vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 3,
-                          r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.2,
-                          w: 6 + Math.random() * 6, h: 3 + Math.random() * 4,
-                          c: colores[i % colores.length] });
+            piezas.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.6,
+                          vx: -1.5 + Math.random() * 3, vy: 2 + Math.random() * 3,
+                          r: Math.random() * Math.PI, vr: -0.2 + Math.random() * 0.4,
+                          w: 6 + Math.random() * 6, h: 8 + Math.random() * 10,
+                          c: colores[Math.floor(Math.random() * colores.length)] });
         }
-        var inicio = performance.now();
+        var fin = performance.now() + 4500;
         function cuadro(t) {
             ctx.clearRect(0, 0, W, H);
             piezas.forEach(function (p) {
                 p.x += p.vx; p.y += p.vy; p.r += p.vr;
                 ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
-                ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+                ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r)));
+                ctx.restore();
             });
-            if (t - inicio < 4500) requestAnimationFrame(cuadro); else lienzo.remove();
+            if (t < fin) requestAnimationFrame(cuadro); else lienzo.remove();
         }
         requestAnimationFrame(cuadro);
     }
@@ -5549,6 +5705,124 @@ function finBajar() {
         a.download = 'mi-temporada-2026-' + nombre.trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png';
         a.href = lienzo.toDataURL('image/png');
         a.click();
+    });
+}
+
+// ----- Tu temporada en historias (como Instagram: tocá a los costados) -----
+
+function finNodo(tag, clase, texto) {
+    var n = document.createElement(tag);
+    if (clase) n.className = clase;
+    if (texto != null) n.textContent = texto;
+    return n;
+}
+
+function finHistoria(indice) {
+    finMostrar(indice);
+    var fuente = document.getElementById('fin-historias');
+    if (!fuente) return;
+    var datos = JSON.parse(fuente.textContent)[indice];
+    if (!datos) return;
+    var pasos = datos.pasos;
+    var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var i = 0, timer = null;
+
+    var capa = finNodo('div', 'fin-historia');
+    capa.setAttribute('role', 'dialog');
+    capa.setAttribute('aria-label', 'Tu temporada');
+    capa.style.setProperty('--c', datos.color);
+    var barras = finNodo('div', 'fin-historia-barras');
+    pasos.forEach(function () { var b = finNodo('span'); b.appendChild(finNodo('i')); barras.appendChild(b); });
+    var cerrar = finNodo('button', 'fin-historia-cerrar', '✕');
+    cerrar.type = 'button';
+    cerrar.setAttribute('aria-label', 'Cerrar');
+    var nombre = finNodo('p', 'fin-historia-nombre', datos.nombre);
+    var contenido = finNodo('div', 'fin-historia-contenido');
+    contenido.setAttribute('aria-live', 'polite');
+    var izq = finNodo('button', 'fin-historia-zona izq'); izq.type = 'button'; izq.setAttribute('aria-label', 'Anterior');
+    var der = finNodo('button', 'fin-historia-zona der'); der.type = 'button'; der.setAttribute('aria-label', 'Siguiente');
+    [barras, cerrar, nombre, contenido, izq, der].forEach(function (n) { capa.appendChild(n); });
+
+    function salir() { clearTimeout(timer); capa.remove(); document.removeEventListener('keydown', teclas); }
+    function teclas(e) { if (e.key === 'Escape') salir(); if (e.key === 'ArrowRight') ir(i + 1); if (e.key === 'ArrowLeft') ir(i - 1); }
+    cerrar.addEventListener('click', salir);
+    izq.addEventListener('click', function () { ir(i - 1); });
+    der.addEventListener('click', function () { ir(i + 1); });
+    document.addEventListener('keydown', teclas);
+
+    function ir(n) {
+        clearTimeout(timer);
+        i = Math.max(0, Math.min(pasos.length - 1, n));
+        Array.prototype.forEach.call(barras.children, function (b, k) { b.className = k < i ? 'vista' : k === i ? 'actual' : ''; });
+        var p = pasos[i];
+        var ultima = i === pasos.length - 1;
+        while (contenido.firstChild) contenido.removeChild(contenido.firstChild);
+        contenido.appendChild(finNodo('small', 'fin-historia-titulo', p.titulo));
+        contenido.appendChild(finNodo('b', 'fin-historia-grande', p.grande));
+        contenido.appendChild(finNodo('p', 'fin-historia-chico', p.chico));
+        if (ultima) {
+            var bajar = finNodo('button', 'fin-historia-bajar', 'Bajar / compartir');
+            bajar.type = 'button';
+            bajar.addEventListener('click', function () { finImagen(datos); });
+            contenido.appendChild(bajar);
+        }
+        contenido.classList.remove('entra'); void contenido.offsetWidth; contenido.classList.add('entra');
+        if (!ultima && !quieto) timer = setTimeout(function () { ir(i + 1); }, 4500);
+    }
+    document.body.appendChild(capa);
+    ir(0);
+    cerrar.focus();
+}
+
+// La temporada como imagen de 1080×1350, para mandar al grupo.
+function finImagen(datos) {
+    var listo = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    listo.then(function () {
+        var W = 1080, H = 1350;
+        var lienzo = document.createElement('canvas');
+        lienzo.width = W; lienzo.height = H;
+        var c = lienzo.getContext('2d');
+        var fuente = function (peso, tam, it) { return (it || '') + ' ' + peso + ' ' + tam + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; };
+        var pasos = datos.pasos;
+        c.fillStyle = '#0E0E12'; c.fillRect(0, 0, W, H);
+        c.fillStyle = '#E10600';
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, 220); c.lineTo(0, 280); c.closePath(); c.fill();
+        c.fillStyle = '#FFFFFF';
+        c.font = fuente(600, 36); c.fillText('TORNEO FAMILIAR F1', 70, 95);
+        c.font = fuente(800, 100, 'italic'); c.fillText('MI TEMPORADA 2026', 70, 195);
+        c.fillStyle = datos.color; c.fillRect(70, 340, 16, 120);
+        c.fillStyle = '#FFFFFF'; c.font = fuente(800, 100, 'italic'); c.fillText(datos.nombre.toUpperCase(), 110, 440, W - 70 - 110);
+        var puesto = pasos[0];
+        c.font = fuente(800, 160, 'italic'); c.fillText(puesto.grande, 70, 640);
+        c.font = fuente(600, 44); c.fillStyle = '#A6A6B5'; c.fillText(puesto.chico, 330, 615, W - 70 - 330);
+        var y = 760;
+        pasos.slice(1).filter(function (p) { return p.clave !== 'premios'; }).slice(0, 4).forEach(function (p) {
+            c.fillStyle = '#1E1E28'; c.fillRect(70, y - 62, W - 140, 96);
+            c.fillStyle = '#A6A6B5'; c.font = fuente(700, 30); c.fillText(p.titulo, 100, y - 18);
+            c.fillStyle = '#FFFFFF'; c.font = fuente(800, 44); c.fillText(String(p.grande).toUpperCase().slice(0, 22), 100, y + 24);
+            c.fillStyle = '#A6A6B5'; c.font = fuente(600, 30); c.fillText(p.chico, 560, y + 24, W - 70 - 30 - 560);
+            y += 112;
+        });
+        var premios = pasos.filter(function (p) { return p.clave === 'premios'; })[0];
+        c.font = '64px sans-serif'; c.fillStyle = '#FFFFFF'; c.fillText(premios ? premios.grande : '', 70, H - 70);
+        c.font = fuente(600, 30); c.fillStyle = '#A6A6B5'; c.fillText('F1 Predictions · 2026', W - 330, H - 80);
+
+        lienzo.toBlob(function (blob) {
+            var nombreArchivo = 'mi-temporada-2026-' + datos.nombre.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png';
+            var archivo = typeof File === 'function' ? new File([blob], nombreArchivo, { type: 'image/png' }) : null;
+            var bajar = function () {
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url; a.download = nombreArchivo;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            };
+            if (archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+                navigator.share({ files: [archivo], title: 'Mi temporada' }).catch(bajar);
+            } else {
+                bajar();
+            }
+        }, 'image/png');
     });
 }
 

@@ -1,12 +1,5 @@
 /* ═══ PESTAÑA FINAL ═══ */
 .tab-btn-final { color: var(--gold); }
-.fin-espera { text-align: center; padding: var(--e-6) var(--e-4); border: 1px dashed var(--border-bright);
-    border-radius: 14px; background: var(--bg-2); margin-bottom: var(--e-5); }
-.fin-espera-ico { font-size: var(--t-6xl); line-height: 1; margin-bottom: var(--e-3); }
-.fin-espera-tit { font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 700;
-    text-transform: uppercase; letter-spacing: 1px; margin-bottom: var(--e-2); }
-.fin-espera-sub { color: var(--muted); font-size: var(--t-sm); margin-top: var(--e-1); }
-.fin-espera-sub b { color: var(--text); }
 .fin-vista-previa { background: var(--gold); color: #111; border-radius: 10px; padding: var(--e-2) var(--e-3);
     font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase;
     letter-spacing: 1px; text-align: center; font-size: var(--t-sm); margin-bottom: var(--e-4); }
@@ -128,3 +121,79 @@
 .fin-premio-quien { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); color: var(--gold); word-break: break-word; }
 .fin-premio-det { font-size: var(--t-2xs); color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .fin-premio-cara { transition: none; } }
+
+/* Pelea por el título: antes de la última carrera. */
+.fin-pelea-cab { text-align: center; margin-bottom: var(--e-3); }
+.fin-pelea-cab small { display: block; font-size: var(--t-xs); letter-spacing: 3px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.fin-pelea-cab h3 { font-family: var(--font-display); font-weight: 900; font-style: italic; font-size: clamp(2.2rem, 10vw, 3.4rem);
+    line-height: 1; margin: 4px 0; text-transform: uppercase; }
+.fin-cuenta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: var(--e-5); }
+.fin-cuenta span { background: var(--red); transform: skewX(-10deg); text-align: center; padding: 8px 0; }
+.fin-cuenta b { display: block; font-family: var(--font-display); font-size: 2.4rem; font-weight: 900; font-style: italic;
+    font-variant-numeric: tabular-nums; line-height: 1; }
+.fin-cuenta small { font-size: var(--t-2xs); letter-spacing: 2px; font-weight: 700; text-transform: uppercase; }
+.fin-pelea-tit { font-family: var(--font-display); font-weight: 800; font-size: var(--t-2xl); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: var(--e-3); }
+.fin-pelea-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fin-pelea-lista li { background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    animation: finEntra .5s ease-out both; animation-delay: calc(var(--i) * 120ms); }
+.fin-pelea-lider { border-color: var(--gold) !important; }
+.fin-pelea-fila { display: grid; grid-template-columns: 28px 6px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.fin-pelea-fila b { font-family: var(--font-display); font-size: var(--t-xl); word-break: break-word; }
+.fin-pelea-barra { height: 6px; background: var(--bg-4); margin: 8px 0 6px; border-radius: 3px; overflow: hidden; }
+.fin-pelea-barra span { display: block; height: 100%; transform-origin: left; animation: finCrece 1s ease-out both; }
+.fin-pelea-lista p { margin: 0; font-size: var(--t-sm); color: var(--muted); }
+.fin-sin-chances { margin-top: var(--e-3); color: var(--muted); font-size: var(--t-sm); }
+.fin-sin-chances summary { cursor: pointer; }
+.fin-cerrado { margin-top: var(--e-4); text-align: center; padding: var(--e-4); border: 1px dashed var(--border-bright);
+    border-radius: 14px; background: var(--bg-2); }
+.fin-cerrado p { color: var(--muted); font-size: var(--t-sm); margin-top: 4px; }
+@keyframes finEntra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes finCrece { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Tabla final: entra fila por fila después del podio. */
+.fin-tabla { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fin-fila { display: grid; grid-template-columns: 28px 6px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    background: var(--bg-2); padding: 8px 12px; border-radius: 8px; }
+.fin-fila-lider { border: 1px solid var(--gold); }
+.fin-fila-pos { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); text-align: center; }
+.fin-fila-franja { height: 22px; border-radius: 2px; }
+.fin-fila-nombre { font-weight: 600; word-break: break-word; }
+.fin-fila-pts { font-family: var(--font-display); font-weight: 800; font-size: var(--t-xl); }
+.fin-fila-pts small { font-size: var(--t-2xs); color: var(--muted); }
+.fin-tabla.fin-oculto .fin-fila { opacity: 0; }
+.fin-tabla.fin-animar .fin-fila { animation: finEntra .45s ease-out both; animation-delay: calc(2.4s + var(--i) * 90ms); }
+@media (prefers-reduced-motion: reduce) { .fin-tabla.fin-animar .fin-fila, .fin-pelea-lista li, .fin-pelea-barra span { animation: none; } }
+
+.fin-repetir { all: unset; cursor: pointer; display: block; margin: var(--e-5) auto 0; color: var(--muted);
+    font-size: var(--t-sm); text-decoration: underline; }
+.fin-repetir:hover { color: var(--text); }
+
+/* Tu temporada en historias: pantalla completa, avanza sola. */
+.fin-historia { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center;
+    padding: 24px; color: #FFF; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 55%, #000), #050507 75%); }
+.fin-historia-barras { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; }
+.fin-historia-barras span { flex: 1; height: 3px; background: rgba(255,255,255,.3); overflow: hidden; }
+.fin-historia-barras span i { display: block; height: 100%; width: 0; background: #FFF; }
+.fin-historia-barras .vista i { width: 100%; }
+.fin-historia-barras .actual i { animation: finBarra 4.5s linear forwards; }
+@keyframes finBarra { to { width: 100%; } }
+.fin-historia-cerrar { position: absolute; top: 24px; right: 14px; z-index: 2; background: none; border: none;
+    color: #FFF; font-size: 26px; cursor: pointer; }
+.fin-historia-nombre { position: absolute; top: 28px; left: 16px; font-family: var(--font-display); font-weight: 800;
+    font-size: var(--t-lg); text-transform: uppercase; letter-spacing: 1px; }
+.fin-historia-contenido { text-align: center; max-width: 420px; display: flex; flex-direction: column; align-items: center;
+    gap: 12px; z-index: 2; pointer-events: none; }
+.fin-historia-contenido button { pointer-events: auto; }
+.fin-historia-contenido.entra { animation: finZoom .5s ease-out both; }
+@keyframes finZoom { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.fin-historia-titulo { font-size: var(--t-sm); letter-spacing: 4px; font-weight: 700; }
+.fin-historia-grande { font-family: var(--font-display); font-size: 4.6rem; font-weight: 900; font-style: italic;
+    line-height: 1; overflow-wrap: anywhere; }
+.fin-historia-chico { margin: 0; font-size: var(--t-lg); color: rgba(255,255,255,.8); }
+.fin-historia-bajar { margin-top: 10px; background: #FFF; color: #111; border: none; border-radius: 999px; padding: 12px 22px;
+    font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); text-transform: uppercase; cursor: pointer; }
+.fin-historia-zona { position: absolute; top: 60px; bottom: 0; width: 35%; background: none; border: none; z-index: 1; cursor: pointer; }
+.fin-historia-zona.izq { left: 0; }
+.fin-historia-zona.der { right: 0; }
+@media (prefers-reduced-motion: reduce) { .fin-historia-contenido.entra, .fin-historia-barras .actual i { animation: none; } }
