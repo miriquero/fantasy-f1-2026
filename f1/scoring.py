@@ -72,6 +72,12 @@ def acerto_colapinto(detalles) -> bool:
                for l in lineas_detalle(detalles))
 
 
+def acerto_vuelta_rapida(detalles) -> bool:
+    """Si acerto quien hizo la vuelta rapida en esa carrera."""
+    return any(l.startswith(PREFIJO_VUELTA_RAPIDA) and l.endswith("(+10)")
+               for l in lineas_detalle(detalles))
+
+
 def puntos_posicion(predicha: int, real: int) -> int:
     """Puntos por un piloto, segun donde lo pusiste y donde termino.
 

@@ -19,10 +19,13 @@ from typing import Dict, List, Optional
 import pandas as pd
 
 from .analisis import cara_a_cara, carreras_totales, proyeccion_titulo
+from .calendario import carreras_en_orden
 from .config import CALENDARIO, COL_PUESTOS
 from .normalizacion import normalizar_piloto
 from .paleta import color_participante, hex_a_rgba
-from .scoring import cuantas_posiciones_exactas, pilotos_fuera_del_top10
+from .scoring import (acerto_colapinto, acerto_posicion, acerto_vuelta_rapida,
+                      calcular_historial_posiciones, cuantas_posiciones_exactas,
+                      pilotos_fuera_del_top10)
 
 
 # ---- Cálculos ---------------------------------------------------------------
@@ -115,6 +118,111 @@ def tu_temporada(participante: str, all_rankings: pd.DataFrame,
     }
 
 
+def _los_maximos(cuenta: Dict) -> tuple:
+    """(valor máximo, quiénes lo tienen ordenados). (0, []) si no hay nada."""
+    if not cuenta:
+        return 0, []
+    maximo = max(cuenta.values())
+    return maximo, sorted(k for k, v in cuenta.items() if v == maximo)
+
+
+def _contar(all_dfs: List[pd.DataFrame], acierto) -> Counter:
+    """Cuántas carreras cumplió cada participante con `acierto(detalles)`."""
+    cuenta = Counter()
+    for df in all_dfs:
+        for p, d in zip(df["Participante"], df["Detalles"]):
+            if acierto(d):
+                cuenta[p] += 1
+    return cuenta
+
+
+def premios_temporada(ranking_acumulado: pd.DataFrame, all_rankings: pd.DataFrame,
+                      all_dfs: List[pd.DataFrame]) -> List[Dict]:
+    """Los premios de fin de año: [{icono, titulo, quienes, detalle}].
+
+    Un premio que empatan más de tres no dice nada y no se muestra.
+    """
+    lista = []
+
+    def agregar(icono, titulo, quienes, detalle):
+        if quienes and len(quienes) <= 3:
+            lista.append({"icono": icono, "titulo": titulo, "quienes": quienes, "detalle": detalle})
+
+    if ranking_acumulado.empty or all_rankings.empty:
+        return lista
+
+    orden = ranking_acumulado.sort_values("Posición")
+    lider = orden.iloc[0]
+    agregar("🏆", "Campeón", [str(p) for p in orden.loc[orden["Puntos"] == lider["Puntos"], "Participante"]],
+            f"{int(lider['Puntos'])} puntos")
+
+    n, quienes = _los_maximos(_contar_suma(all_dfs, cuantas_posiciones_exactas))
+    if n:
+        agregar("🎯", "Francotirador", quienes, f"{n} posiciones exactas")
+
+    tope = int(all_rankings["Puntos"].max())
+    mejores = all_rankings[all_rankings["Puntos"] == tope]
+    carreras = carreras_en_orden_de(mejores["Carrera"])
+    agregar("🔥", "La fecha del año", sorted(set(mejores["Participante"])),
+            f"{tope} puntos en {' y '.join(carreras)}")
+
+    n, quienes = _los_maximos(Counter(p for g in ganadores_por_carrera(all_rankings).values() for p in g))
+    agregar("🥇", "Rey de las fechas", quienes, f"{n} fechas ganadas")
+
+    # La remontada: de su peor puesto en la tabla al de hoy. Se cuenta desde la
+    # tercera fecha: en las dos primeras la tabla es casi un sorteo.
+    historial = calcular_historial_posiciones(all_rankings)
+    if not historial.empty and historial["Carrera"].nunique() > 2:
+        orden_carreras = list(dict.fromkeys(historial["Carrera"]))
+        desde = historial[historial["Carrera"].isin(orden_carreras[2:])]
+        final_pos = desde[desde["Carrera"] == orden_carreras[-1]].set_index("Participante")["Posición"]
+        subida = {p: int(desde.loc[desde["Participante"] == p, "Posición"].max() - pos)
+                  for p, pos in final_pos.items()}
+        n, quienes = _los_maximos(subida)
+        if n > 0:
+            agregar("📈", "La gran remontada", quienes, f"subió {n} puestos desde su peor momento")
+
+    n, quienes = _los_maximos(_contar(all_dfs, acerto_vuelta_rapida))
+    if n:
+        agregar("⏱️", "Cronómetro en la mano", quienes, f"{n} vueltas rápidas acertadas")
+
+    n, quienes = _los_maximos(_contar(all_dfs, acerto_colapinto))
+    if n:
+        agregar("🇦🇷", "Hincha de Franco", quienes, f"clavó el puesto de Colapinto {n} veces")
+
+    n, quienes = _los_maximos(_contar(all_dfs, lambda d: acerto_posicion(d, 1)))
+    if n:
+        agregar("🔮", "El oráculo", quienes, f"{n} ganadores acertados")
+
+    primeros = Counter(normalizar_piloto(str(p)).strip()
+                       for df in all_dfs for p in df.get("Primer puesto", pd.Series(dtype=str)).dropna()
+                       if str(p).strip())
+    n, quienes = _los_maximos(primeros)
+    if n:
+        lista.append({"icono": "❤️", "titulo": "El preferido de la familia", "quienes": quienes,
+                      "detalle": f"lo pusieron primero {n} veces"})
+
+    fallas = Counter(p.strip() for df in all_dfs for d in df["Detalles"] for p in pilotos_fuera_del_top10(d))
+    n, quienes = _los_maximos(fallas)
+    if n:
+        lista.append({"icono": "💔", "titulo": "El que más falló", "quienes": quienes,
+                      "detalle": f"{n} veces votado y fuera del top 10"})
+    return lista
+
+
+def _contar_suma(all_dfs: List[pd.DataFrame], cuanto) -> Counter:
+    """Suma de `cuanto(detalles)` de cada participante en todas las carreras."""
+    cuenta = Counter()
+    for df in all_dfs:
+        for p, d in zip(df["Participante"], df["Detalles"]):
+            cuenta[p] += cuanto(d)
+    return cuenta
+
+
+def carreras_en_orden_de(serie: pd.Series) -> List[str]:
+    return carreras_en_orden(list(dict.fromkeys(str(c) for c in serie)))
+
+
 # ---- HTML -------------------------------------------------------------------
 
 def _e(texto) -> str:
@@ -150,7 +258,15 @@ def _podio_html(podio: List[Dict]) -> str:
         </button>"""
     campeon = next((p for p in podio if p["posicion"] == 1), None)
     color_campeon = color_participante(campeon["participante"]) if campeon else "#FFD700"
-    return f"""
+    titulo = ""
+    if campeon:
+        titulo = f"""
+    <div class="fin-campeon" style="--c:{color_campeon}">
+        <span class="fin-campeon-sub">Campeón 2026</span>
+        <span class="fin-campeon-nombre">{_e(campeon['participante'])}</span>
+        <span class="fin-campeon-pts">{campeon['puntos']} puntos</span>
+    </div>"""
+    return f"""{titulo}
     <div class="fin-podio" data-confeti="{color_campeon}">
         {escalones.get(2, '')}{escalones.get(1, '')}{escalones.get(3, '')}
     </div>
@@ -205,6 +321,30 @@ def _tarjeta_html(t: Dict, indice: int) -> str:
     </article>"""
 
 
+def _premios_html(premios: List[Dict]) -> str:
+    if not premios:
+        return ""
+    cartas = "".join(f"""
+        <button class="fin-premio" type="button" onclick="this.classList.toggle('dada')"
+                style="--i:{i}" aria-label="{_e(p['titulo'])}: tocá para ver quién lo ganó">
+            <span class="fin-premio-cara fin-premio-frente">
+                <span class="fin-premio-ico">{p['icono']}</span>
+                <span class="fin-premio-tit">{_e(p['titulo'])}</span>
+                <span class="fin-premio-toca">tocá para ver</span>
+            </span>
+            <span class="fin-premio-cara fin-premio-dorso">
+                <span class="fin-premio-tit">{_e(p['titulo'])}</span>
+                <span class="fin-premio-quien">{' · '.join(_e(q) for q in p['quienes'])}</span>
+                <span class="fin-premio-det">{_e(p['detalle'])}</span>
+            </span>
+        </button>""" for i, p in enumerate(premios))
+    return f"""
+        <div class="divider"></div>
+        <h3 class="subsection-heading">Premios de la temporada</h3>
+        <p class="section-label" style="margin-bottom:12px;">Tocá cada carta para ver quién se lo llevó</p>
+        <div class="fin-premios">{cartas}</div>"""
+
+
 def generar_panel_final(ranking_acumulado: pd.DataFrame, all_rankings: pd.DataFrame,
                         all_dfs: List[pd.DataFrame], badges: Dict[str, List[Dict]]) -> str:
     """La pestaña entera. Vacía si todavía no hay ninguna carrera."""
@@ -227,6 +367,7 @@ def generar_panel_final(ranking_acumulado: pd.DataFrame, all_rankings: pd.DataFr
     <div class="fin-contenido">
         <h3 class="subsection-heading">El podio</h3>
         {_podio_html(podio)}
+        {_premios_html(premios_temporada(ranking_acumulado, all_rankings, all_dfs))}
         <div class="divider"></div>
         <h3 class="subsection-heading">Tu temporada</h3>
         <p class="section-label" style="margin-bottom:12px;">Elegí tu nombre · después la podés bajar como imagen y mandarla al grupo</p>

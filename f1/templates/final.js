@@ -24,7 +24,7 @@
         if (espera) espera.hidden = true;
         var aviso = document.createElement('p');
         aviso.className = 'fin-vista-previa';
-        aviso.textContent = 'Vista previa: así se vería la Final si la temporada terminara hoy. La familia todavía no la ve.';
+        aviso.textContent = 'DEMO · así se va a ver cuando termine la última carrera, con los puntos de hoy.';
         revelado.insertBefore(aviso, revelado.firstChild);
     }
     var visible = revelado && !revelado.hidden;
@@ -41,16 +41,25 @@
     }
 
     // El podio sube (y cae el confeti) recién cuando se lo ve en pantalla.
+    // Antes, el semáforo: cinco luces rojas y se apagan, como en la largada.
     var podio = panel.querySelector('.fin-podio');
+    var campeon = panel.querySelector('.fin-campeon');
+    var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (podio && visible) {
         podio.classList.add('fin-oculto');
+        if (campeon) campeon.classList.add('fin-oculto');
         var animado = false;
-        var arrancar = function () {
-            if (animado) return;
-            animado = true;
+        var revelar = function () {
+            if (campeon) { campeon.classList.remove('fin-oculto'); campeon.classList.add('fin-animar'); }
             podio.classList.remove('fin-oculto');
             podio.classList.add('fin-animar');
             setTimeout(function () { confeti(podio.getAttribute('data-confeti')); }, 2200);
+        };
+        var arrancar = function () {
+            if (animado) return;
+            animado = true;
+            if (quieto) { revelar(); return; }
+            semaforo(revelar);
         };
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(function (entradas, obs) {
@@ -58,6 +67,40 @@
             }, { threshold: 0.4 }).observe(podio);
         } else {
             arrancar();
+        }
+    }
+
+    function semaforo(despues) {
+        var capa = document.createElement('div');
+        capa.className = 'fin-semaforo';
+        var luces = document.createElement('div');
+        luces.className = 'fin-luces';
+        for (var i = 0; i < 5; i++) luces.appendChild(document.createElement('span'));
+        var texto = document.createElement('p');
+        texto.className = 'fin-semaforo-txt';
+        texto.textContent = 'Temporada 2026 · la final';
+        capa.appendChild(luces);
+        capa.appendChild(texto);
+        capa.addEventListener('click', terminar);   // tocar la saltea
+        document.body.appendChild(capa);
+        var focos = luces.querySelectorAll('span');
+        var reloj = [];
+        for (var j = 0; j < 5; j++) {
+            (function (k) { reloj.push(setTimeout(function () { focos[k].classList.add('prendida'); }, 500 + k * 700)); })(j);
+        }
+        reloj.push(setTimeout(function () {
+            focos.forEach(function (f) { f.classList.remove('prendida'); });
+            texto.textContent = '¡Y el campeón es…!';
+        }, 500 + 5 * 700 + 600));
+        reloj.push(setTimeout(terminar, 500 + 5 * 700 + 1700));
+        var listo = false;
+        function terminar() {
+            if (listo) return;
+            listo = true;
+            reloj.forEach(clearTimeout);
+            capa.classList.add('fin-semaforo-sale');
+            setTimeout(function () { capa.remove(); }, 400);
+            despues();
         }
     }
 

@@ -106,3 +106,46 @@ def test_los_nombres_se_escapan(temporada, monkeypatch):
     dfs = [d.replace({"ana": "<b>ana</b>"}) for d in dfs]
     html = final.generar_panel_final(acumulado, rankings, dfs, {})
     assert "<b>ana</b>" not in html and "&lt;b&gt;ana&lt;/b&gt;" in html
+
+
+def test_premios(temporada):
+    acumulado, rankings, dfs = temporada
+    premios = {p["titulo"]: p for p in final.premios_temporada(acumulado, rankings, dfs)}
+    assert premios["Campeón"]["quienes"] == ["ana"]
+    assert premios["Francotirador"]["quienes"] == ["ana"]           # 2 exactos
+    assert premios["La fecha del año"]["quienes"] == ["ana"]        # 60 en Japón
+    assert premios["La fecha del año"]["detalle"] == "60 puntos en Japon"
+    assert premios["Rey de las fechas"]["quienes"] == ["ana"]       # Australia y Japón
+    assert premios["El oráculo"]["quienes"] == ["ana"]              # P1 exacto 2 veces
+    assert premios["El que más falló"]["quienes"] == ["Lance Stroll"]
+    # ana y beto ponen a Norris/Verstappen; Norris 5, Verstappen 4.
+    assert premios["El preferido de la familia"]["quienes"] == ["Lando Norris"]
+    # Nadie acertó vuelta rápida ni Colapinto: esos premios no aparecen.
+    assert "Cronómetro en la mano" not in premios and "Hincha de Franco" not in premios
+
+
+def test_premio_vuelta_rapida_y_colapinto():
+    from f1.scoring import acerto_colapinto, acerto_vuelta_rapida
+    assert acerto_vuelta_rapida("Vuelta rápida: Lando Norris (+10)")
+    assert not acerto_vuelta_rapida("Vuelta rápida: Lando Norris — la hizo Max Verstappen (0 pts)")
+    assert acerto_colapinto("Colapinto: Exacto en P9 (+10)")
+
+
+def test_premio_empatado_por_muchos_no_se_muestra(temporada):
+    acumulado, rankings, dfs = temporada
+    rankings = rankings.assign(Puntos=10)        # todos ganan todas las fechas
+    titulos = [p["titulo"] for p in final.premios_temporada(acumulado, rankings, dfs)]
+    assert "Rey de las fechas" in titulos        # 3 empatados todavía entra
+    dfs4 = [d for d in dfs]
+    extra = _df_carrera("Japon", [("dani", 10, "", "")])
+    rankings4 = pd.concat([rankings, extra[["Participante", "Puntos", "Carrera"]]])
+    titulos4 = [p["titulo"] for p in final.premios_temporada(acumulado, rankings4, dfs4 + [extra])]
+    assert "La fecha del año" not in titulos4    # 4 empatados en 10: no dice nada
+
+
+def test_el_panel_trae_campeon_y_premios(temporada, monkeypatch):
+    acumulado, rankings, dfs = temporada
+    monkeypatch.setattr(final, "carreras_totales", lambda: 3)
+    html = final.generar_panel_final(acumulado, rankings, dfs, {})
+    assert 'class="fin-campeon"' in html and ">ana<" in html
+    assert html.count('class="fin-premio"') >= 5
