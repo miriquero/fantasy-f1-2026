@@ -132,3 +132,21 @@ def test_sin_los_nombres_de_jolpica_no_se_usa_openf1(tmp_path, monkeypatch):
     archivo = _preparar(tmp_path, monkeypatch, {}, jolpica_drivers=False)
     fr.main()
     assert json.loads(archivo.read_text(encoding="utf-8")) == {}
+
+
+def test_una_correccion_a_mano_espera_a_que_jolpica_la_confirme(tmp_path, monkeypatch):
+    """6/12: sancionaron a Norris después de la carrera y Jolpica siguió con el
+    orden viejo. Lo cargado a mano no se pisa con eso (ni se avisa "penalidad");
+    cuando Jolpica trae lo mismo, queda como un resultado normal."""
+    viejo = [f"P{i}" for i in range(1, 12)]
+    corregido = viejo[:3] + ["P5", "P4"] + viejo[5:]
+    manual = {"resultado_carrera": corregido, "vuelta_rapida": "P1", "colapinto": "11", "_fuente": "manual"}
+    archivo = _preparar(tmp_path, monkeypatch, {"Abu Dhabi": manual})
+    monkeypatch.setattr(fr, "get_resultado_carrera", lambda r: (viejo, "P1", "11") if r == 23 else None)
+    fr.main()
+    assert json.loads(archivo.read_text(encoding="utf-8"))["Abu Dhabi"] == manual
+
+    monkeypatch.setattr(fr, "get_resultado_carrera", lambda r: (corregido, "P1", "11") if r == 23 else None)
+    fr.main()
+    abu = json.loads(archivo.read_text(encoding="utf-8"))["Abu Dhabi"]
+    assert "_fuente" not in abu and abu["resultado_carrera"] == corregido

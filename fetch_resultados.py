@@ -287,6 +287,14 @@ def main():
         }
 
         anterior = resultados.get(clave, {})
+        # Corrección cargada a mano ("_fuente": "manual"): una sanción que
+        # Jolpica todavía no tiene (6/12, Norris en Abu Dhabi). No se pisa con
+        # el orden viejo ni se avisa "penalidad"; cuando Jolpica trae lo mismo,
+        # se guarda como un resultado normal.
+        if anterior.get("_fuente") == "manual" and any(anterior.get(k) != v for k, v in nuevo.items()):
+            print("  → corrección a mano: se espera a que Jolpica la confirme")
+            time.sleep(0.4)
+            continue
         # Jolpica es lo normal y no se anota; lo de OpenF1 queda marcado para
         # que, cuando llegue Jolpica, se reemplace aunque diga lo mismo.
         misma_fuente = anterior.get("_fuente", "jolpica") == fuente
