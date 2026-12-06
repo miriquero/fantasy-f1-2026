@@ -88,3 +88,47 @@ def test_main_toma_openf1_y_despues_lo_reemplaza_jolpica(tmp_path, monkeypatch):
     fr.main()
     abu = next(iter(json.loads((tmp_path / "resultados.json").read_text(encoding="utf-8")).values()))
     assert "_fuente" not in abu and abu["resultado_carrera"] == jolpica_top
+
+
+def _preparar(tmp_path, monkeypatch, guardado, jolpica_drivers=True):
+    from datetime import datetime, timezone
+    monkeypatch.chdir(tmp_path)
+    archivo = tmp_path / "resultados.json"
+    archivo.write_text(json.dumps(guardado, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(fr, "ARCHIVO_RESULTADOS", archivo)
+    monkeypatch.setattr(fr, "fetch_calendario_api", lambda: {"x": (1, "x")})
+    monkeypatch.setattr(fr, "rounds_del_torneo", lambda _: {"QATAR": 22, "ABU DHABI": 23})
+    monkeypatch.setattr(fr, "fechas_del_torneo", lambda: {
+        "QATAR": datetime(2026, 11, 29, 16, tzinfo=timezone.utc),
+        "ABU DHABI": datetime(2026, 12, 6, 13, tzinfo=timezone.utc)})
+    monkeypatch.setattr(fr, "time", type("T", (), {"sleep": staticmethod(lambda _: None)}))
+    monkeypatch.setattr(fr, "anotar", lambda *a: (_ for _ in ()).throw(AssertionError(f"no debía avisar: {a}")))
+    monkeypatch.setattr(fr, "get_resultado_carrera", lambda r: None)   # Jolpica: 429 en todo
+
+    def fetch(url):
+        if url.startswith(fr.OPENF1_URL):
+            if "sessions?" in url:
+                return [{"session_key": 11428, "date_start": "2026-11-29T16:00:00+00:00"},
+                        {"session_key": 11436, "date_start": "2026-12-06T13:00:00+00:00"}]
+            return _leer(url.split("/v1/")[1].split("?")[0] + "_11388")
+        if "/drivers.json" in url:
+            return _leer("jolpica_drivers_2026") if jolpica_drivers else None
+        return None
+    monkeypatch.setattr(fr, "fetch_json", fetch)
+    return archivo
+
+
+def test_si_jolpica_falla_una_carrera_ya_cargada_no_se_toca(tmp_path, monkeypatch):
+    """Lo que pasó el 6/12: Jolpica contestó 429 y se pisaron Brasil, Las Vegas y Qatar."""
+    qatar = {"resultado_carrera": ["Andrea Kimi Antonelli"] * 11, "vuelta_rapida": "x", "colapinto": "13"}
+    archivo = _preparar(tmp_path, monkeypatch, {"Qatar": qatar})
+    fr.main()
+    guardado = json.loads(archivo.read_text(encoding="utf-8"))
+    assert guardado["Qatar"] == qatar                       # intacta
+    assert guardado["Abu Dhabi"]["_fuente"] == "openf1"     # la nueva sí, de OpenF1
+
+
+def test_sin_los_nombres_de_jolpica_no_se_usa_openf1(tmp_path, monkeypatch):
+    archivo = _preparar(tmp_path, monkeypatch, {}, jolpica_drivers=False)
+    fr.main()
+    assert json.loads(archivo.read_text(encoding="utf-8")) == {}

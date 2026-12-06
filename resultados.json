@@ -347,41 +347,39 @@
       "Max Verstappen",
       "Isack Hadjar",
       "George Russell",
-      "Kimi Antonelli",
+      "Andrea Kimi Antonelli",
       "Oscar Piastri",
       "Liam Lawson",
       "Charles Leclerc",
       "Lewis Hamilton",
-      "Nico Hulkenberg",
+      "Nico Hülkenberg",
       "Arvid Lindblad"
     ],
-    "vuelta_rapida": "Kimi Antonelli",
+    "vuelta_rapida": "Andrea Kimi Antonelli",
     "colapinto": "13",
-    "_actualizado": "2026-12-06T16:03:53.037621+00:00",
-    "_fuente": "openf1"
+    "_actualizado": "2026-11-09T00:12:32.524775+00:00"
   },
   "Las Vegas": {
     "resultado_carrera": [
       "Max Verstappen",
       "Lando Norris",
       "Oscar Piastri",
-      "Kimi Antonelli",
+      "Andrea Kimi Antonelli",
       "Pierre Gasly",
       "Franco Colapinto",
       "Lewis Hamilton",
       "Carlos Sainz",
       "George Russell",
       "Charles Leclerc",
-      "Nico Hulkenberg"
+      "Nico Hülkenberg"
     ],
     "vuelta_rapida": "Liam Lawson",
     "colapinto": "6",
-    "_actualizado": "2026-12-06T16:03:53.037621+00:00",
-    "_fuente": "openf1"
+    "_actualizado": "2026-11-22T16:15:15.021605+00:00"
   },
   "Qatar": {
     "resultado_carrera": [
-      "Kimi Antonelli",
+      "Andrea Kimi Antonelli",
       "George Russell",
       "Oscar Piastri",
       "Max Verstappen",
@@ -393,16 +391,15 @@
       "Gabriel Bortoleto",
       "Oliver Bearman"
     ],
-    "vuelta_rapida": "Kimi Antonelli",
+    "vuelta_rapida": "Andrea Kimi Antonelli",
     "colapinto": "13",
-    "_actualizado": "2026-12-06T16:03:53.037621+00:00",
-    "_fuente": "openf1"
+    "_actualizado": "2026-11-30T01:37:14.178375+00:00"
   },
   "Abu Dhabi": {
     "resultado_carrera": [
       "Max Verstappen",
       "Oscar Piastri",
-      "Kimi Antonelli",
+      "Andrea Kimi Antonelli",
       "Lando Norris",
       "George Russell",
       "Lewis Hamilton",

@@ -15,6 +15,7 @@ cualquier corrección).
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -30,14 +31,24 @@ OPENF1_URL = "https://api.openf1.org/v1"
 
 COLAPINTO_NUMBER = "43"
 
-def fetch_json(url):
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "FantasyF1/1.0"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except Exception as e:
-        print(f"  ERROR: {e}")
-        return None
+def fetch_json(url, intentos=3):
+    # Jolpica contesta 429 ("demasiados pedidos") si se la consulta seguido:
+    # se espera y se reintenta, en vez de tomarlo como "no hay datos".
+    for intento in range(intentos):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "FantasyF1/1.0"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and intento < intentos - 1:
+                time.sleep(4 * (intento + 1))
+                continue
+            print(f"  ERROR: {e}")
+            return None
+        except Exception as e:
+            print(f"  ERROR: {e}")
+            return None
+    return None
 
 def get_resultado_carrera(round_num):
     """Devuelve (top11, vuelta_rapida, pos_colapinto)"""
@@ -240,16 +251,25 @@ def main():
         fuente = "jolpica"
         largada = fechas.get(carrera)
         # Jolpica tarda horas en cargar la carrera: si ya terminó (2 h desde
-        # la largada) y no está, se toma de OpenF1.
-        if resultado is None and largada and datetime.now(timezone.utc) > largada + timedelta(hours=2):
+        # la largada) y no está, se toma de OpenF1. SOLO para una carrera que
+        # todavía no tiene resultado: si Jolpica falla con una que ya lo tiene
+        # (el 6/12 contestaba 429), se deja como está. Y solo con los nombres
+        # de Jolpica a mano: sin ellos OpenF1 escribe "Kimi Antonelli" y los
+        # votos de "Andrea Kimi Antonelli" no suman.
+        clave_guardada = normalizar_nombre_carrera(carrera)
+        if (resultado is None and clave_guardada not in resultados and largada
+                and datetime.now(timezone.utc) > largada + timedelta(hours=2)):
             if not openf1:
                 openf1["sesiones"] = fetch_json(f"{OPENF1_URL}/sessions?year=2026&session_name=Race") or []
                 openf1["nombres"] = nombres_jolpica()
-            resultado = get_resultado_openf1(largada.astimezone(timezone.utc).date().isoformat(),
-                                             openf1["sesiones"], openf1["nombres"])
-            fuente = "openf1"
-            if resultado is not None:
-                print("  → Jolpica todavía no la tiene: se toma de OpenF1")
+            if not openf1["nombres"]:
+                print("  → Sin la lista de pilotos de Jolpica no se usa OpenF1: se reintenta en la próxima corrida")
+            else:
+                resultado = get_resultado_openf1(largada.astimezone(timezone.utc).date().isoformat(),
+                                                 openf1["sesiones"], openf1["nombres"])
+                fuente = "openf1"
+                if resultado is not None:
+                    print("  → Jolpica todavía no la tiene: se toma de OpenF1")
         if resultado is None:
             print(f"  → Sin datos aún")
             continue
